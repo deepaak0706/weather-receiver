@@ -24,18 +24,20 @@
   <script>
     async function update() {
       try {
-        const res = await fetch('/api/handler.js');
+        const res = await fetch('/api/weatherstation/getdata', { cache: 'no-store' });
         const data = await res.json();
         
         if (data.latestData) {
           document.getElementById('status').textContent = '✅ Receiving Data!';
-          const d = data.latestData;
+          const d = data.latestData.data || {};
           document.getElementById('cards').innerHTML = `
-            <div class="card"><h3>🌡️ Temp</h3><div class="val">${d.tempf || 'N/A'}°F</div></div>
-            <div class="card"><h3>💧 Humidity</h3><div class="val">${d.humidity || 'N/A'}%</div></div>
+            <div class="card"><h3>🌡️ Temp</h3><div class="val">${d.tempf || d.tempinf || 'N/A'}°F</div></div>
+            <div class="card"><h3>💧 Humidity</h3><div class="val">${d.humidity || d.humidityin || 'N/A'}%</div></div>
             <div class="card"><h3>🌬️ Wind</h3><div class="val">${d.windspeedmph || 'N/A'} mph</div></div>
             <div class="card"><h3>🌧️ Rain</h3><div class="val">${d.rainratein || 'N/A'}</div></div>
           `;
+        } else {
+          document.getElementById('status').textContent = '⏳ Waiting for data...';
         }
       } catch(e) {
         console.log('Loading...');

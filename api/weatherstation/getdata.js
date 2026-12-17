@@ -1,17 +1,16 @@
-let latestData = null;
+import { getLatestWeather } from '../lib/weather-store.js';
 
-// Make it accessible from both files
-global.weatherData = null;
-
-export default function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   
   if (req.method === 'GET') {
+    const latestData = await getLatestWeather();
     return res.status(200).json({
-      message: 'Latest weather data',
-      data: global.weatherData || 'No data received yet',
-      timestamp: new Date().toISOString()
+      message: latestData ? 'Latest weather data' : 'No data received yet',
+      latestData,
+      timestamp: new Date().toISOString(),
     });
   }
   
